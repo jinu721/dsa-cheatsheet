@@ -151,20 +151,34 @@ class Graph {
     return result;
   }
 
-  findCycle(start, visited = new Set(), stack = new Set()) {
-    if (stack.has(start)) return true;
-    if (visited.has(start)) return false;
-    stack.add(start);
-    visited.add(start);
-    for (let neighbor of this.adjacencyList[start]) {
-      if (this.findCycle(neighbor, visited, stack)) {
+  hasCycle(start){
+    let seen = new Set();
+    for(let node in this.list){
+      if(!seen.has(node)){      
+        if(this.dfsCycle(node,seen, null)){
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  dfsCycle(current, seen, parent){
+    if(!seen.has(current)){
+      seen.add(current);
+    }
+    for(let neighbour of this.list[current]){
+      if(!seen.has(neighbour)){
+        if(this.dfsCycle(neighbour, seen, current)){
+          return true;
+        }
+      }else if(parent !== neighbour){
         return true;
       }
     }
-    stack.delete(start);
     return false;
   }
 }
+
 
 const newGraph = new Graph();
 
@@ -191,4 +205,147 @@ console.log("~~~~~~~~~~");
 // console.log(newGraph.findShortestPath("A", "F"));
 // newGraph.findShortestPath("A", "F")
 console.log(newGraph.findAllPath("A", "F"));
-// console.log(newGraph.findCycle('A'));
+// console.log(newGraph.hasCycle());
+
+
+
+////////////////////////////////////////////////////////////////
+
+
+class Graph{
+  constructor(){
+    this.list = {};
+  }
+  addVertex(v){
+    if(!this.list[v]){
+      this.list[v] = [];
+    }
+  }
+  addEdges(v1, v2){
+    if(this.list[v1] && this.list[v2]){
+      this.list[v1].push(v2);
+      this.list[v2].push(v1);
+    }
+  }
+  removeVertex(v){
+    if(this.list[v]){
+      for(let neighbour of this.list[v]){
+        this.list[neighbour] = this.list[neighbour].filter((n)=> v !== n);
+      }
+      delete this.list[v];
+    }
+  }
+  removeEdges(v1, v2){
+    if(this.list[v1]){
+      this.list[v1] = this.list[v1].filter((n) => n !== v2);
+    }
+    if(this.list[v2]){
+      this.list[v2] = this.list[v2].filter((n) => n !== v1);
+    }
+  }
+  dfs(start, seen = new Set(),result = []){
+    if(seen.has(start)) return null;
+    seen.add(start);
+    result.push(start);
+    for(let neighbour of this.list[start]){
+      if(!seen.has(neighbour)){
+        this.dfs(neighbour, seen, result);
+      }
+    }
+    return result;
+  }
+  dfsLoop(start){
+    let seen = new Set();
+    let stack = [start];
+    let result = [];
+    while(stack.length > 0){
+      let node = stack.pop();
+      if(!seen.has(node)){
+        seen.add(node);
+        result.push(node);
+        for(let i = this.list[node].length -1 ; i >=0 ; i--){
+          let neighbour = this.list[node][i]
+          if(!seen.has(neighbour)){
+            stack.push(neighbour);
+          }
+        }
+      }
+    }
+    return result;
+  }
+  bfs(start){
+    let seen = new Set();
+    let queue = [start];
+    while(queue.length > 0){
+      let node = queue.shift();
+      console.log(node);
+      for(let neighbour of this.list[node]){
+        if(!seen.has(neighbour)){
+          seen.add(neighbour);
+          queue.push(neighbour);
+        }
+      }
+    }
+  }
+  shortestPath(start, end){
+    let seen = new Set();
+    let queue = [[start]];
+    seen.add(start);
+    while(queue.length > 0){
+      let path = queue.shift();
+      let node = path[path.length-1];
+      if(node === end){
+        return path;
+      }
+      for(let neighbour of this.list[node]){
+        if(!seen.has(neighbour)){
+          seen.add(neighbour);
+          queue.push([...path,neighbour]);
+        }
+      }
+    }
+  }
+  hasCycle(start){
+    let seen = new Set();
+    for(let node in this.list){
+      if(!seen.has(node)){      
+        if(this.dfsCycle(node,seen, null)){
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  dfsCycle(current, seen, parent){
+    if(!seen.has(current)){
+      seen.add(current);
+    }
+    for(let neighbour of this.list[current]){
+      if(!seen.has(neighbour)){
+        if(this.dfsCycle(neighbour, seen, current)){
+          return true;
+        }
+      }else if(parent !== neighbour){
+        return true;
+      }
+    }
+    return false;
+  }
+}
+
+const graph = new Graph();
+
+graph.addVertex("A");
+graph.addVertex("B");
+graph.addVertex("C");
+graph.addVertex("D");
+
+graph.addEdges("A","B");
+graph.addEdges("B","C");
+graph.addEdges("C","D");
+graph.addEdges("D","A");   
+
+console.log(graph);
+
+console.log(graph.dfs("A"));
+console.log(graph.dfsLoop("A"));

@@ -46,7 +46,6 @@ function insertionSort(arr,n){
 }
 
 
-function quickSort(arr,low=0)
 
 function quickSort(arr,low=0,high=arr.length-1){
   if(low<high){

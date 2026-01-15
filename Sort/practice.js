@@ -119,4 +119,88 @@ function selectionSortMixed(arr) {
 
 
 console.log(selectionSortMixed([4, -1, -5, 6, 0]));
-// Output: [-5, -1, 0, 4, 6]
+// Output: [-5, -1, 0, 4, 6]\
+
+
+// ALL SORTING IN ARRAY
+
+
+const bubble = (arr) => {
+  for(let i = 0; i < arr.length; i++){
+    let swapped = false;
+    for(let j = 0; j < arr.length-1-i; j++){
+      if(arr[j] > arr[j+1]){
+        [arr[j], arr[j+1]] = [arr[j+1], arr[j]];
+        swapped = true;
+      }
+    }
+    if(!swapped) return arr;
+  }
+  return arr;
+}
+const selection = (arr) => {
+  for(let i = 0; i < arr.length; i++){
+    let small = i;
+    for(let j = i+1; j < arr.length; j++){
+      if(arr[j] < arr[small]){
+        small = j;
+      }
+    }
+    if(small !== i){
+      [arr[i], arr[small]] = [arr[small], arr[i]];
+    }
+  }
+  return arr;
+}
+const insertion = (arr) => {
+  for(let i = 1; i < arr.length; i++){
+    let current = arr[i];
+    let j = i - 1;
+    while(j >= 0 && arr[j] > current){
+      arr[j+1] = arr[j];
+      j--;
+    }
+    arr[j+1] = current;
+  }
+  return arr;
+}
+const quick = (arr) => {
+  if(arr.length <= 1) return arr;
+  let pivot = arr[arr.length-1];
+  let left = [];
+  let right = [];
+  for(let i = 0; i < arr.length-1; i++){
+    let val = arr[i];
+    if(val < pivot){
+      left.push(val);
+    }else{
+      right.push(val);
+    }
+  }
+  return [...quick(left), pivot, ...quick(right)];
+}
+const merge = (arr) => {
+  if(arr.length <= 1) return arr;
+  let mid = Math.floor(arr.length/2);
+  let left = merge(arr.slice(0,mid));
+  let right = merge(arr.slice(mid));
+  
+  let result = [];
+  let i = 0;
+  let j = 0;
+  while(i < left.length && j < right.length){
+    if(left[i] < right[j]){
+      result.push(left[i++]);
+    }else{
+      result.push(right[j++]);
+    }
+  }
+  
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+console.log(bubble([4, 5, 1, 3, 2, 7, 6]));
+console.log(selection([4, 5, 1, 3, 2, 7, 6]));
+console.log(insertion([4, 5, 1, 3, 2, 7, 6]));
+console.log(quick([4, 5, 1, 3, 2, 7, 6]));
+console.log(merge([4, 5, 1, 3, 2, 7, 6]));
